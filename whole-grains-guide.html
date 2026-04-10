@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whole Grains — Nutrient Profiles</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --border: rgba(0,0,0,0.08);
+      --border-strong: rgba(0,0,0,0.14);
+      --text-primary: #1a1a18;
+      --text-secondary: #5a5a54;
+      --text-tertiary: #9a9a90;
+      --accent: #3d6b2e;
+      --accent-light: #eef4e8;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 0 0 4rem;
+    }
+
+    header {
+      background: var(--accent);
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+    }
+
+    header .eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-family: 'Lora', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 400;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+
+    header p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.7);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .channel-tag {
+      display: inline-block;
+      margin-top: 1.25rem;
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 99px;
+      padding: 4px 14px;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .channel-tag:hover {
+      color: rgba(255,255,255,0.85);
+      border-color: rgba(255,255,255,0.4);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 1.75rem 0 0.25rem;
+    }
+
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 6px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface);
+      color: var(--text-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin: 2rem 0 0.75rem;
+    }
+
+    .refined-label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin: 2rem 0 0.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .grain-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      padding-bottom: 0.5rem;
+    }
+
+    .grain-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .grain-card:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      transform: translateY(-2px);
+    }
+
+    .grain-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 13px;
+    }
+
+    .grain-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .grain-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .grain-tag {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      line-height: 1.4;
+    }
+
+    .nutrient-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nutrient-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .nutrient-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .nutrient-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .standout {
+      margin-top: 11px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 1.5rem;
+      line-height: 1.6;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    @media (max-width: 480px) {
+      header { padding: 2rem 1.25rem 2rem; }
+      .grain-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Nutrition guidelines series</p>
+  <h1>Whole Grains<br>Nutrient Profiles</h1>
+  <p>What makes each grain worth eating — and why rotating them matters more than sticking to one.</p>
+  <a href="https://t.me/researched_to_nourish" target="_blank" class="channel-tag">@researched_to_nourish</a>
+</header>
+
+<div class="container">
+
+  <div class="filters" id="filters"></div>
+
+  <div id="whole-section">
+    <p class="section-label" id="whole-label">All whole grains</p>
+    <div class="grain-grid" id="grid"></div>
+  </div>
+
+  <div id="refined-section" style="display:none;">
+    <p class="refined-label">Refined comparator</p>
+    <div class="grain-grid" id="refined-grid"></div>
+  </div>
+
+  <p class="note">Values per 100g cooked, approximate. Sources: USDA FoodData Central, nutritional databases. RS = resistant starch, which forms when cooked grains are cooled.</p>
+
+  <footer>
+    <p>Part of the <em>nutrition guidelines</em> series · <a href="https://t.me/researched_to_nourish" target="_blank">https://t.me/researched_to_nourish</a></p>
+  </footer>
+
+</div>
+
+<script>
+const grains = [
+  {
+    name: "Oats",
+    tag: "high satiety · gut health",
+    icon: "🌾",
+    bgLight: "#fef3e2", textColor: "#633806",
+    category: "everyday",
+    nutrients: [
+      { label: "Fiber", value: "1.7g" },
+      { label: "Protein", value: "2.5g" },
+      { label: "Magnesium", value: "25mg" },
+      { label: "Iron", value: "0.7mg" },
+    ],
+    standout: "Beta-glucan — a soluble fiber that lowers LDL cholesterol and slows digestion. One of the best-studied grains for heart health.",
+  },
+  {
+    name: "Barley",
+    tag: "highest fiber grain · gut health",
+    icon: "🌿",
+    bgLight: "#edf7f2", textColor: "#085041",
+    category: "everyday",
+    nutrients: [
+      { label: "Fiber", value: "3.8g" },
+      { label: "Protein", value: "2.3g" },
+      { label: "Selenium", value: "13.8mcg" },
+      { label: "Phosphorus", value: "54mg" },
+    ],
+    standout: "One of the richest beta-glucan sources of any grain. Also forms resistant starch when cooled.",
+  },
+  {
+    name: "Brown rice",
+    tag: "versatile · resistant starch",
+    icon: "🍚",
+    bgLight: "#fef3e2", textColor: "#633806",
+    category: "everyday",
+    nutrients: [
+      { label: "Fiber", value: "1.8g" },
+      { label: "Protein", value: "2.6g" },
+      { label: "Magnesium", value: "43mg" },
+      { label: "B3 (Niacin)", value: "3mg" },
+    ],
+    standout: "Cooked and cooled brown rice develops resistant starch — feeds gut bacteria and lowers glycemic response.",
+  },
+  {
+    name: "Farro",
+    tag: "ancient wheat · nutrient-dense",
+    icon: "🌾",
+    bgLight: "#fdeee8", textColor: "#4A1B0C",
+    category: "everyday",
+    nutrients: [
+      { label: "Fiber", value: "3.5g" },
+      { label: "Protein", value: "5.5g" },
+      { label: "Iron", value: "1.4mg" },
+      { label: "Zinc", value: "1.5mg" },
+    ],
+    standout: "Ancient wheat variety with higher protein and fiber than modern wheat. Good source of iron and zinc.",
+  },
+  {
+    name: "Quinoa",
+    tag: "gluten-free · well-balanced protein",
+    icon: "🌱",
+    bgLight: "#eef6e4", textColor: "#2a5010",
+    category: "everyday",
+    nutrients: [
+      { label: "Fiber", value: "2.8g" },
+      { label: "Protein", value: "4.4g" },
+      { label: "Magnesium", value: "64mg" },
+      { label: "Iron", value: "1.5mg" },
+    ],
+    standout: "Unusually well-balanced amino acid profile for a grain — limiting amino acids are less of a constraint than in most cereals. High magnesium.",
+  },
+  {
+    name: "Buckwheat",
+    tag: "gluten-free · antioxidant-rich",
+    icon: "🫘",
+    bgLight: "#efedfd", textColor: "#26215C",
+    category: "rotate",
+    nutrients: [
+      { label: "Fiber", value: "2.7g" },
+      { label: "Protein", value: "3.4g" },
+      { label: "Magnesium", value: "51mg" },
+      { label: "Rutin (flavonoid)", value: "high" },
+    ],
+    standout: "Rich in rutin, a flavonoid with anti-inflammatory and cardiovascular benefits. High magnesium for a grain.",
+  },
+  {
+    name: "Rye",
+    tag: "satiety · blood sugar",
+    icon: "🌾",
+    bgLight: "#fbeaf0", textColor: "#4B1528",
+    category: "rotate",
+    nutrients: [
+      { label: "Fiber", value: "3.2g" },
+      { label: "Protein", value: "3.5g" },
+      { label: "Iron", value: "1.1mg" },
+      { label: "Zinc", value: "1.3mg" },
+    ],
+    standout: "Produces a lower insulin response than wheat — one of the best grains for sustained energy and satiety.",
+  },
+  {
+    name: "Spelt",
+    tag: "ancient wheat · B vitamins",
+    icon: "🌿",
+    bgLight: "#edf7f2", textColor: "#085041",
+    category: "rotate",
+    nutrients: [
+      { label: "Fiber", value: "3.9g" },
+      { label: "Protein", value: "5.5g" },
+      { label: "Manganese", value: "1.4mg" },
+      { label: "B2 (Riboflavin)", value: "0.1mg" },
+    ],
+    standout: "Ancient wheat with higher protein than modern varieties. Some people with wheat sensitivity tolerate it better, though it is not gluten-free.",
+  },
+  {
+    name: "Amaranth",
+    tag: "gluten-free · mineral-rich",
+    icon: "🌺",
+    bgLight: "#fdeee8", textColor: "#4A1B0C",
+    category: "rotate",
+    nutrients: [
+      { label: "Fiber", value: "2.1g" },
+      { label: "Protein", value: "3.8g" },
+      { label: "Calcium", value: "47mg" },
+      { label: "Iron", value: "2.1mg" },
+    ],
+    standout: "Unusually high calcium and iron for a grain. Well-balanced amino acid profile, similar to quinoa.",
+  },
+  {
+    name: "Millet",
+    tag: "gluten-free · alkaline",
+    icon: "🌼",
+    bgLight: "#eef6e4", textColor: "#2a5010",
+    category: "rotate",
+    nutrients: [
+      { label: "Fiber", value: "1.3g" },
+      { label: "Protein", value: "3.5g" },
+      { label: "Magnesium", value: "44mg" },
+      { label: "Phosphorus", value: "100mg" },
+    ],
+    standout: "Alkaline-forming grain — easier on digestion for some. Good magnesium source, often overlooked.",
+  },
+  {
+    name: "Black rice",
+    tag: "antioxidant · anthocyanins",
+    icon: "🫐",
+    bgLight: "#efedfd", textColor: "#26215C",
+    category: "rotate",
+    nutrients: [
+      { label: "Fiber", value: "2.3g" },
+      { label: "Protein", value: "3.5g" },
+      { label: "Iron", value: "1.5mg" },
+      { label: "Anthocyanins", value: "very high" },
+    ],
+    standout: "Gets its dark color from anthocyanins — the same antioxidants in blueberries. Higher antioxidant load than brown rice.",
+  },
+];
+
+const refinedGrains = [
+  {
+    name: "White rice",
+    tag: "refined comparator",
+    icon: "🍚",
+    bgLight: "#f4f3ef", textColor: "#444441",
+    category: "refined",
+    nutrients: [
+      { label: "Fiber", value: "0.4g" },
+      { label: "Protein", value: "2.7g" },
+      { label: "Magnesium", value: "12mg" },
+      { label: "B3 (Niacin)", value: "0.4mg" },
+    ],
+    standout: "Bran and germ removed during milling — fiber drops by ~77% and magnesium by ~72% compared to brown rice. Often fortified to partially replace lost B vitamins.",
+  },
+];
+
+const filters = [
+  { label: "All whole grains", value: "all" },
+  { label: "Everyday staples", value: "everyday" },
+  { label: "Grains to rotate", value: "rotate" },
+  { label: "Refined comparator", value: "refined" },
+];
+
+let active = "all";
+
+function makeCard(g) {
+  return `
+    <div class="grain-card">
+      <div class="grain-header">
+        <div class="grain-icon" style="background:${g.bgLight};">${g.icon}</div>
+        <div>
+          <div class="grain-name">${g.name}</div>
+          <div class="grain-tag">${g.tag}</div>
+        </div>
+      </div>
+      ${g.nutrients.map(n => `
+        <div class="nutrient-row">
+          <span class="nutrient-label">${n.label}</span>
+          <span class="nutrient-value">${n.value}</span>
+        </div>
+      `).join("")}
+      <div class="standout" style="background:${g.bgLight}; color:${g.textColor};">
+        ${g.standout}
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const showRefined = active === "refined";
+  const showWhole = !showRefined;
+
+  document.getElementById("whole-section").style.display = showWhole ? "" : "none";
+  document.getElementById("refined-section").style.display = showRefined ? "" : "none";
+
+  if (showWhole) {
+    const filtered = active === "all" ? grains : grains.filter(g => g.category === active);
+    document.getElementById("whole-label").textContent =
+      active === "all" ? "All whole grains" :
+      active === "everyday" ? "Everyday staples" : "Grains to rotate";
+    document.getElementById("grid").innerHTML = filtered.map(makeCard).join("");
+  }
+
+  if (showRefined) {
+    document.getElementById("refined-grid").innerHTML = refinedGrains.map(makeCard).join("");
+  }
+}
+
+function renderFilters() {
+  document.getElementById("filters").innerHTML = filters.map(f => `
+    <button class="filter-btn ${f.value === active ? 'active' : ''}" onclick="setFilter('${f.value}')">${f.label}</button>
+  `).join("");
+}
+
+function setFilter(val) {
+  active = val;
+  renderFilters();
+  render();
+}
+
+renderFilters();
+render();
+</script>
+
+</body>
+</html>
